@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "status": "automatic_snapshot",
-  "generated_at": "2026-11-18T21:30:06.408145+00:00",
+  "generated_at": "2026-11-28T20:59:58Z",
   "data_cutoff": "2026-10-31",
-  "source_packet_sha256": "79b744f882bc9dbb58e41c810698e732c096a39158ae0262f6ae5f0a5582b6a7",
+  "source_packet_sha256": "6fd822393eb336a326983bf8551f2d5e8f85769078448199635a3816e0d73cd4",
   "method": "Deterministic screening only; the rules identify review candidates and do not infer causes or forecasts.",
   "monitoring": {
     "question_count": 26,
@@ -40,8 +40,8 @@
     },
     {
       "provider": "Census BPS — preliminary current-year observations",
-      "release": "2026-10-28-r211931",
-      "sha256": "f5417708682d119400eff8e72853fffe88350de721f6d169d34c3eddc86aac46"
+      "release": "2026-11-28-r205958",
+      "sha256": "2c46900a27194bb6045d0e9404f39c6cf5a9d7906f4a6cbd1e3f9f2ea7a851c1"
     },
     {
       "provider": "Census BPS — final comparison history",
@@ -52,18 +52,18 @@
   "sections": [
     {
       "question": "Is residential permitting increasing?",
-      "answer": "Yes. Los Angeles metro YTD permits rose 37.6%.",
+      "answer": "Yes. Los Angeles metro YTD permits rose 41.7%.",
       "trigger_fact_id": "permits-los-angeles-metro-ytd",
       "fact_ids": [
         "permits-los-angeles-metro-ytd",
         "permits-los-angeles-county-ytd",
         "permits-orange-county-ytd"
       ],
-      "period_end": "2026-09-30",
-      "observation_period": "2026-01 through 2026-09",
+      "period_end": "2026-10-31",
+      "observation_period": "2026-01 through 2026-10",
       "status": "preliminary",
       "evidence": [
-        "Los Angeles metro: 26,937 units authorized YTD vs. 19,572 in the same months last year."
+        "Los Angeles metro: 30,882 units authorized YTD vs. 21,801 in the same months last year."
       ],
       "sources": "U.S. Census Bureau Building Permits Survey",
       "coverage": "Matched permit jurisdictions in Los Angeles and Orange counties; sum of county counts, not an official BPS metro series",
@@ -84,11 +84,11 @@
           "explanation": "The primary measure crossed its fixed editorial threshold."
         }
       ],
-      "selection_score": 100.7,
+      "selection_score": 104.0,
       "source_releases": [
         {
           "provider": "U.S. Census Bureau Building Permits Survey",
-          "release": "2026-10-28-r211931"
+          "release": "2026-11-28-r205958"
         }
       ]
     },

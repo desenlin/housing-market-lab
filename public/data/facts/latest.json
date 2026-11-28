@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "status": "operational",
-  "generated_at": "2026-11-18T21:30:06.408145+00:00",
+  "generated_at": "2026-11-28T20:59:58Z",
   "data_cutoff": "2026-10-31",
   "method": "Deterministic calculations only; no language model generated these facts.",
   "source_releases": {
@@ -22,8 +22,8 @@
       "sha256": "4808a997b9eb93772e36d1bd0a73d9e9bb91dca629c3705f68ea9927d8d62844"
     },
     "permits_provisional": {
-      "release": "2026-10-28-r211931",
-      "sha256": "f5417708682d119400eff8e72853fffe88350de721f6d169d34c3eddc86aac46"
+      "release": "2026-11-28-r205958",
+      "sha256": "2c46900a27194bb6045d0e9404f39c6cf5a9d7906f4a6cbd1e3f9f2ea7a851c1"
     },
     "permits_history": {
       "release": "2026-10-28-r185408",
@@ -41,15 +41,15 @@
       "id": "permits-los-angeles-county-ytd",
       "domain": "Construction",
       "provider": "U.S. Census Bureau Building Permits Survey",
-      "release": "2026-10-28-r211931",
+      "release": "2026-11-28-r205958",
       "metric": "permits_ytd",
       "metric_label": "Housing units authorized",
       "geography": "Los Angeles County",
-      "period": "2026-01 through 2026-09",
-      "value": 22318.0,
-      "value_display": "22,318",
-      "change": 0.43524115755627,
-      "change_display": "+43.5%",
+      "period": "2026-01 through 2026-10",
+      "value": 25676.0,
+      "value_display": "25,676",
+      "change": 0.47300785956055313,
+      "change_display": "+47.3%",
       "previous_change": null,
       "previous_change_display": null,
       "comparison": "Same months of 2025",
@@ -58,36 +58,36 @@
       "score": 96.0,
       "confidence": "review",
       "coverage": "89 matched permit jurisdictions",
-      "evidence": "22,318 units were authorized, compared with 15,550 in the same months one year earlier.",
+      "evidence": "25,676 units were authorized, compared with 17,431 in the same months one year earlier.",
       "caveat": "Current-year observations are preliminary and may be revised or imputed; permits are authorizations, not starts or completions.",
       "provisional": true,
-      "prior_value": 15550.0
+      "prior_value": 17431.0
     },
     {
       "id": "permits-los-angeles-metro-ytd",
       "domain": "Construction",
       "provider": "U.S. Census Bureau Building Permits Survey",
-      "release": "2026-10-28-r211931",
+      "release": "2026-11-28-r205958",
       "metric": "permits_metro_ytd",
       "metric_label": "Housing units authorized",
       "geography": "Los Angeles metro",
-      "period": "2026-01 through 2026-09",
-      "value": 26937.0,
-      "value_display": "26,937",
-      "change": 0.37630288166768855,
-      "change_display": "+37.6%",
+      "period": "2026-01 through 2026-10",
+      "value": 30882.0,
+      "value_display": "30,882",
+      "change": 0.41654052566396027,
+      "change_display": "+41.7%",
       "previous_change": null,
       "previous_change_display": null,
       "comparison": "Same months of 2025",
       "direction": "increased",
       "material": true,
-      "score": 92.7,
+      "score": 96.0,
       "confidence": "review",
       "coverage": "Matched permit jurisdictions in Los Angeles and Orange counties; sum of county counts, not an official BPS metro series",
-      "evidence": "26,937 units authorized YTD vs. 19,572 in the same months last year.",
+      "evidence": "30,882 units authorized YTD vs. 21,801 in the same months last year.",
       "caveat": "Current-year observations are preliminary and may be revised or imputed; permits are authorizations, not starts or completions.",
       "provisional": true,
-      "prior_value": 19572.0,
+      "prior_value": 21801.0,
       "component_fact_ids": [
         "permits-los-angeles-county-ytd",
         "permits-orange-county-ytd"
@@ -150,6 +150,32 @@
       "provisional": false
     },
     {
+      "id": "permits-orange-county-ytd",
+      "domain": "Construction",
+      "provider": "U.S. Census Bureau Building Permits Survey",
+      "release": "2026-11-28-r205958",
+      "metric": "permits_ytd",
+      "metric_label": "Housing units authorized",
+      "geography": "Orange County",
+      "period": "2026-01 through 2026-10",
+      "value": 5206.0,
+      "value_display": "5,206",
+      "change": 0.19130434782608696,
+      "change_display": "+19.1%",
+      "previous_change": null,
+      "previous_change_display": null,
+      "comparison": "Same months of 2025",
+      "direction": "increased",
+      "material": true,
+      "score": 67.3,
+      "confidence": "review",
+      "coverage": "35 matched permit jurisdictions",
+      "evidence": "5,206 units were authorized, compared with 4,370 in the same months one year earlier.",
+      "caveat": "Current-year observations are preliminary and may be revised or imputed; permits are authorizations, not starts or completions.",
+      "provisional": true,
+      "prior_value": 4370.0
+    },
+    {
       "id": "realtor-orange-county-pending_ratio",
       "domain": "Liquidity",
       "provider": "Realtor.com\u00ae Economic Research",
@@ -204,32 +230,6 @@
       "evidence": "$2,913 compared with $2,853 one year earlier.",
       "caveat": "Descriptive metropolitan estimate; not a causal or predictive measure.",
       "provisional": false
-    },
-    {
-      "id": "permits-orange-county-ytd",
-      "domain": "Construction",
-      "provider": "U.S. Census Bureau Building Permits Survey",
-      "release": "2026-10-28-r211931",
-      "metric": "permits_ytd",
-      "metric_label": "Housing units authorized",
-      "geography": "Orange County",
-      "period": "2026-01 through 2026-09",
-      "value": 4619.0,
-      "value_display": "4,619",
-      "change": 0.14843361511685726,
-      "change_display": "+14.8%",
-      "previous_change": null,
-      "previous_change_display": null,
-      "comparison": "Same months of 2025",
-      "direction": "increased",
-      "material": true,
-      "score": 61.4,
-      "confidence": "review",
-      "coverage": "35 matched permit jurisdictions",
-      "evidence": "4,619 units were authorized, compared with 4,022 in the same months one year earlier.",
-      "caveat": "Current-year observations are preliminary and may be revised or imputed; permits are authorizations, not starts or completions.",
-      "provisional": true,
-      "prior_value": 4022.0
     },
     {
       "id": "redfin-orange-county-price_drop_share",
@@ -791,5 +791,5 @@
       "reference_count": 140
     }
   ],
-  "packet_sha256": "79b744f882bc9dbb58e41c810698e732c096a39158ae0262f6ae5f0a5582b6a7"
+  "packet_sha256": "6fd822393eb336a326983bf8551f2d5e8f85769078448199635a3816e0d73cd4"
 }
