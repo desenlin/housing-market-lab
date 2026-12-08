@@ -1,6 +1,46 @@
 # Dependency security record
 
-Reviewed November 16, 2026.
+Reviewed December 7, 2026.
+
+## December 7 dependency audit
+
+The [scheduled audit at `4e45443`](https://github.com/desenlin/housing-market-lab/actions/runs/47994303560)
+reported seven moderate-or-higher affected package entries. The lockfile now
+installs these official patched releases:
+
+| Package | Previous version | Patched version |
+| --- | --- | --- |
+| `@cloudflare/vite-plugin` | 1.63.1 | 1.72.1 |
+| `wrangler` | 4.149.0 | 4.171.0 |
+| `miniflare` | 5.20261006.1-alpha | 5.20261201.0-beta |
+| `ws` | 8.21.0 | 8.23.1 |
+| `cross-spawn` | 7.1.0 | 7.1.2 |
+| `minimatch` | 11.0.4 | 11.0.10 |
+| `terser` | 5.47.1 | 5.51.4 |
+
+- The coordinated [Cloudflare release](https://github.com/cloudflare/workers-sdk/releases/tag/wrangler%404.171.0)
+  replaces the exact `ws` pins affected by
+  [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+  Updating the lockfile alone cannot replace those pins. The obsolete override
+  for `miniflare@5.20261006.1-alpha` / `undici@7.30.1` is removed; the new
+  toolchain includes `undici@7.30.2` directly.
+- `cross-spawn@7.1.0`, installed by the December 1 fix, remains affected by
+  [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f).
+  The patched 7.x line starts at 7.1.1; the lockfile selects 7.1.2.
+- The existing Minimatch override now targets versions below 11.0.10. This
+  resolves [quadratic compilation](https://github.com/advisories/GHSA-cf2h-pxjq-68xw),
+  [incorrect escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+  [cache memory exhaustion](https://github.com/advisories/GHSA-hqmv-qgp3-jx75),
+  and the [low-severity cache poisoning advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+  found by a fresh audit. The existing lint compatibility tests exercise the
+  actual Next/TypeScript configuration with this override.
+- Terser is updated within its supported 5.x dependency range to resolve
+  [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44).
+
+No audit exceptions, dependency exclusions, or severity-threshold changes are
+introduced. Verification uses a clean locked install, the full production and
+development audit, lint, the static build and Node tests, Python tests, and
+Chromium chart checks. The unfiltered audit report remains a workflow artifact.
 
 ## November 16 dependency audit
 
