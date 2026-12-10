@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline.update_hcd import INCOMES, STAGES, build, publish, query, retrieve
+from pipeline.update_hcd import INCOMES, STAGES, build, publish, query, retrieve, validate_activity
 
 
 def config():
@@ -41,6 +41,31 @@ class HcdTests(unittest.TestCase):
         self.assertEqual(normalized['completions'], 2)
         self.assertEqual(normalized['completions_undated'], 1)
         self.assertEqual(normalized['completions_mismatch'], 0)
+
+    def test_matching_stage_years_accept_numeric_and_text_reporting_years(self):
+        fields = ['CNTY_NAME', 'JURIS_NAME', 'YEAR', 'UNIT_CAT']
+        for prefix, total, date in STAGES.values():
+            fields += [total, date] + [prefix+'_'+i for i in INCOMES]
+        for year in [2025, '2025']:
+            with self.subTest(year=year):
+                source = row(2025)
+                source.update(YEAR=year, bpyear='2025', coyear='2025')
+                def fetch(*args, **kwargs):
+                    return {'records': [source.copy()]}
+                normalized = retrieve(config(), fields, fetch=fetch)[0]
+                for stage in STAGES:
+                    self.assertEqual(normalized[stage], 2)
+                    self.assertEqual(normalized[stage+'_outside_year'], 0)
+
+    def test_release_cannot_lose_all_activity_for_either_stage(self):
+        dataset = build([row()], [region()], config(), 2019)
+        validate_activity(dataset)
+        for stage in STAGES:
+            with self.subTest(stage=stage):
+                broken = copy.deepcopy(dataset)
+                broken['regions'][0]['annual'][0][stage]['total'] = 0
+                with self.assertRaisesRegex(ValueError, f'no positive {stage}'):
+                    validate_activity(broken)
 
     def test_truncated_aggregate_never_publishes(self):
         fields = ['CNTY_NAME', 'JURIS_NAME', 'YEAR', 'UNIT_CAT']

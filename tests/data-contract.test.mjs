@@ -344,6 +344,12 @@ test("HCD pointer resolves to a complete, internally consistent annual release",
   assert.deepEqual(Object.keys(annual.types).sort(), ["2-4", "5+", "ADU", "MH", "Other", "SFA", "SFD"]);
   assert.equal(annual.income_fields.length, 11);
   assert.deepEqual(annual.audit, manifest.audit);
+  for (const stage of ["permits", "completions"]) {
+    assert.ok(
+      annual.regions.some((region) => region.annual.some((cell) => cell?.[stage].total > 0)),
+      `HCD release has no positive ${stage} across all jurisdictions and years`,
+    );
+  }
 
   for (const region of annual.regions) {
     assert.equal(region.annual.length, annual.years.length);
