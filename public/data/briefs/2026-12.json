@@ -1,0 +1,267 @@
+{
+  "schema_version": 3,
+  "status": "published",
+  "issue_month": "2026-12",
+  "observation_cutoff": "2026-10-31",
+  "prepared_at": "2026-12-10",
+  "title": "December 2026 Housing Market Brief",
+  "headline": "New evidence on residential permitting, pending activity in Orange County, asking rents, and months of supply in Orange County",
+  "summary": "Yes. Los Angeles metro YTD permits rose 41.7%. Orange County pending-to-active ratio decreased by 14.8 percentage points from one year earlier. Los Angeles metro typical asking rent changed +2.1% from one year earlier. Orange County months of supply increased by 0.6 months; 29 of 41 covered local markets increased.",
+  "reconstruction_note": "Prepared from the Lab’s validated fact packet. Each finding retains its observation period and source release; later provider revisions do not silently alter this archived edition.",
+  "source_packet_sha256": "6fd822393eb336a326983bf8551f2d5e8f85769078448199635a3816e0d73cd4",
+  "source_releases": [
+    {
+      "provider": "Zillow Research",
+      "release": "2026-11-18-r212826",
+      "sha256": "95f94fb307f66ab0f2526481c72665b3385c817c8681ff2e9ff7e31ef04d9a31"
+    },
+    {
+      "provider": "Redfin",
+      "release": "2026-11-18-r213006",
+      "sha256": "703304556b04ddc0f83566ec78b11aa04e1df56772dfc89012a138dc46f5aaa3"
+    },
+    {
+      "provider": "Realtor.com® Economic Research — Inventory",
+      "release": "2026-11-12-r233458",
+      "sha256": "6faccafc757f167bfa3f9b6a596967cdd8fbad17b437f0d0ef8d2b76c5955381"
+    },
+    {
+      "provider": "U.S. Bureau of Labor Statistics",
+      "release": "2026-11-12-r233500",
+      "sha256": "4808a997b9eb93772e36d1bd0a73d9e9bb91dca629c3705f68ea9927d8d62844"
+    },
+    {
+      "provider": "Census BPS — preliminary current-year observations",
+      "release": "2026-11-28-r205958",
+      "sha256": "2c46900a27194bb6045d0e9404f39c6cf5a9d7906f4a6cbd1e3f9f2ea7a851c1"
+    },
+    {
+      "provider": "Census BPS — final comparison history",
+      "release": "2026-10-28-r185408",
+      "sha256": "28fe6b95a1063f1c42a389bec7c41d2a2fc799f404d78872f0f9ea6dab0840c2"
+    }
+  ],
+  "selection_method": {
+    "question_pool": 26,
+    "qualification_paths": {
+      "material_movement": "The primary measure crossed its fixed editorial threshold.",
+      "broad_local_shift": "At least 65% of covered local markets moved in one direction and the median change reached half of its editorial threshold.",
+      "direction_change": "The year-over-year comparison changed sign, with the current and preceding changes each reaching at least half of the editorial threshold.",
+      "indicator_divergence": "Two pre-specified related indicators moved in meaningfully different directions or separated by a pre-specified gap."
+    },
+    "maximum_findings": 4,
+    "maximum_per_theme": 1
+  },
+  "sections": [
+    {
+      "question": "Is residential permitting increasing?",
+      "answer": "Yes. Los Angeles metro YTD permits rose 41.7%.",
+      "trigger_fact_id": "permits-los-angeles-metro-ytd",
+      "fact_ids": [
+        "permits-los-angeles-metro-ytd",
+        "permits-los-angeles-county-ytd",
+        "permits-orange-county-ytd"
+      ],
+      "period_end": "2026-10-31",
+      "observation_period": "2026-01 through 2026-10",
+      "status": "preliminary",
+      "evidence": [
+        "Los Angeles metro: 30,882 units authorized YTD vs. 21,801 in the same months last year."
+      ],
+      "sources": "U.S. Census Bureau Building Permits Survey",
+      "coverage": "Matched permit jurisdictions in Los Angeles and Orange counties; sum of county counts, not an official BPS metro series",
+      "caveat": "Current-year observations are preliminary and may be revised or imputed; permits are authorizations, not starts or completions.",
+      "question_id": "permits_metro_ytd-los-angeles-metro",
+      "theme": "construction",
+      "kicker": "Construction pipeline",
+      "topic": "residential permitting",
+      "trigger_fact_ids": [
+        "permits-los-angeles-metro-ytd"
+      ],
+      "destination": "permits",
+      "link_label": "Explore Census permit activity",
+      "qualifications": [
+        {
+          "id": "material_movement",
+          "label": "Material movement",
+          "explanation": "The primary measure crossed its fixed editorial threshold."
+        }
+      ],
+      "selection_score": 104.0,
+      "source_releases": [
+        {
+          "provider": "U.S. Census Bureau Building Permits Survey",
+          "release": "2026-11-28-r205958"
+        }
+      ]
+    },
+    {
+      "question_id": "pending_ratio-orange-county",
+      "theme": "market_speed",
+      "kicker": "Pending activity",
+      "question": "Is pending activity changing relative to active inventory in Orange County?",
+      "topic": "pending activity in Orange County",
+      "answer": "Orange County pending-to-active ratio decreased by 14.8 percentage points from one year earlier.",
+      "trigger_fact_id": "realtor-orange-county-pending_ratio",
+      "trigger_fact_ids": [
+        "realtor-orange-county-pending_ratio"
+      ],
+      "fact_ids": [
+        "realtor-orange-county-pending_ratio"
+      ],
+      "period_end": "2026-10-01",
+      "observation_period": "October 2026",
+      "status": "validated",
+      "evidence": [
+        "Orange County: The median local change was -14.8 percentage points; among 57 markets with calculable changes, 10 increased, 47 decreased, and 0 were unchanged."
+      ],
+      "sources": "Realtor.com® Economic Research",
+      "source_releases": [
+        {
+          "provider": "Realtor.com® Economic Research",
+          "release": "2026-11-12-r233458"
+        }
+      ],
+      "coverage": "57 of 85 local markets had calculable year-over-year changes",
+      "caveat": "Unweighted median across covered local markets; it is not a county aggregate.",
+      "destination": "activity",
+      "link_label": "Explore Realtor.com demand",
+      "qualifications": [
+        {
+          "id": "material_movement",
+          "label": "Material movement",
+          "explanation": "The primary measure crossed its fixed editorial threshold."
+        }
+      ],
+      "selection_score": 74.1
+    },
+    {
+      "question": "How fast are asking rents changing?",
+      "answer": "Los Angeles metro typical asking rent changed +2.1% from one year earlier.",
+      "trigger_fact_id": "zillow-la-metro-zori",
+      "fact_ids": [
+        "zillow-la-metro-zori"
+      ],
+      "period_end": "2026-10-31",
+      "observation_period": "October 2026",
+      "status": "validated",
+      "evidence": [
+        "$2,913 compared with $2,853 one year earlier."
+      ],
+      "sources": "Zillow Research",
+      "coverage": "One focus metropolitan series",
+      "caveat": "Descriptive metropolitan estimate; not a causal or predictive measure.",
+      "question_id": "zori-los-angeles-metro",
+      "theme": "rents",
+      "kicker": "Asking rents",
+      "topic": "asking rents",
+      "trigger_fact_ids": [
+        "zillow-la-metro-zori"
+      ],
+      "destination": "local",
+      "link_label": "Explore rent trends",
+      "qualifications": [
+        {
+          "id": "material_movement",
+          "label": "Material movement",
+          "explanation": "The primary measure crossed its fixed editorial threshold."
+        }
+      ],
+      "selection_score": 72.3,
+      "source_releases": [
+        {
+          "provider": "Zillow Research",
+          "release": "2026-11-18-r212826"
+        }
+      ]
+    },
+    {
+      "question_id": "months_supply-orange-county",
+      "theme": "availability",
+      "kicker": "Local supply",
+      "question": "Is months of supply shifting broadly across Orange County?",
+      "topic": "months of supply in Orange County",
+      "answer": "Orange County months of supply increased by 0.6 months; 29 of 41 covered local markets increased.",
+      "trigger_fact_id": "redfin-orange-county-months_supply",
+      "trigger_fact_ids": [
+        "redfin-orange-county-months_supply"
+      ],
+      "fact_ids": [
+        "redfin-orange-county-months_supply"
+      ],
+      "period_end": "2026-10-31",
+      "observation_period": "October 2026",
+      "status": "validated",
+      "evidence": [
+        "Orange County: The median local change was +0.6 months; among 41 markets with calculable changes, 29 increased, 11 decreased, and 1 was unchanged."
+      ],
+      "sources": "Redfin",
+      "source_releases": [
+        {
+          "provider": "Redfin",
+          "release": "2026-11-18-r213006"
+        }
+      ],
+      "coverage": "41 of 42 local markets had calculable year-over-year changes",
+      "caveat": "Unweighted median across covered cities using Redfin rolling three-month estimates; it is not a county aggregate.",
+      "destination": "activity",
+      "link_label": "Explore Redfin market conditions",
+      "qualifications": [
+        {
+          "id": "material_movement",
+          "label": "Material movement",
+          "explanation": "The primary measure crossed its fixed editorial threshold."
+        },
+        {
+          "id": "broad_local_shift",
+          "label": "Broad local shift",
+          "explanation": "29 of 41 covered local markets increased; the median change also reached at least half of its editorial threshold."
+        }
+      ],
+      "selection_score": 70.2
+    }
+  ],
+  "housing_supply_review": {
+    "status": "revised_annual_snapshot",
+    "review_required": true,
+    "provider": "California HCD APR",
+    "release": "2026-12-10-8762c7dc0014",
+    "sha256": "8762c7dc001490d50ac6b6c5ba971f8c5677e7345ecab916708d6505824f79e8",
+    "latest_year": 2025,
+    "validated_at": "2026-12-10T21:58:42.257697+00:00",
+    "coverage": [
+      {
+        "county": "Los Angeles County",
+        "reporting_cities": 81,
+        "reference_cities": 88
+      },
+      {
+        "county": "Orange County",
+        "reporting_cities": 33,
+        "reference_cities": 34
+      }
+    ],
+    "reason": "Annual context only; this does not advance a monthly question or certify complete reporting."
+  },
+  "housing_context_review": {
+    "status": "unchanged",
+    "review_required": false,
+    "provider": "U.S. Census Bureau ACS five-year estimates",
+    "release": "2026-09-08-r094930",
+    "sha256": "57cfe49837fe1c0679727061696c64788cd6ec608f9af1478a0f596d75f198fd",
+    "latest_year": 2024,
+    "comparison_year": 2019,
+    "validated_at": "2026-09-08T09:49:30Z",
+    "coverage": [
+      {
+        "geography": "city",
+        "regions": 189
+      },
+      {
+        "geography": "zip",
+        "regions": 360
+      }
+    ],
+    "reason": "Structural context only; this does not advance a monthly question or imply a current market change."
+  }
+}
