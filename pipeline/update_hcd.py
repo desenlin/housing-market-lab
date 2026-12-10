@@ -109,9 +109,10 @@ def retrieve(config, fields, fetch=request):
                 merged[key].update(row)
     rows = list((merged or {}).values())
     for row in rows:
+        reporting_year = int(row['YEAR'])
         for stage, (prefix, _, _) in STAGES.items():
             stage_year = row[prefix.lower()+'year']
-            active = not stage_year or stage_year == row['YEAR']
+            active = not stage_year or int(stage_year) == reporting_year
             total = float(row[stage] or 0)
             row[stage+'_invalid'] = int(min([float(row.get(stage+'_minimum') or 0)] + [float(row.get(f'{stage}_min_i{i}') or 0) for i in range(len(INCOMES))]) < 0) if active else 0
             row[stage+'_undated'] = int(not stage_year and total > 0)
@@ -184,6 +185,17 @@ def build(rows, regions, config, end_year):
         output.append({k: region[k] for k in ["id", "name", "county", "jurisdiction_type", "housing_stock", "housing_stock_vintage"]} | {"annual": annual})
     return {"schema_version": 1, "years": list(range(config["start_year"], end_year+1)),
             "types": TYPES, "income_fields": INCOMES, "regions": output, "audit": audit}
+
+
+def validate_activity(dataset):
+    for stage in STAGES:
+        has_units = any(
+            cell is not None and (cell[stage]["total"] or 0) > 0
+            for region in dataset["regions"]
+            for cell in region["annual"]
+        )
+        if not has_units:
+            raise ValueError(f"HCD release has no positive {stage} across all jurisdictions and years")
 
 
 def publish(root, dataset, config, metadata):
@@ -273,6 +285,7 @@ def main():
     if after.get('last_modified') != stamp['last_modified']:
         raise ValueError('HCD source changed during retrieval')
     dataset = build(rows, reference(ROOT), config, end_year)
+    validate_activity(dataset)
     for county in config['counties']:
         covered = sum(any(c for c in r['annual']) for r in dataset['regions'] if r['county'] == county+' County')
         if covered < (80 if county == 'Los Angeles' else 30):
