@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "automatic_snapshot",
-  "generated_at": "2026-11-28T20:59:58Z",
-  "data_cutoff": "2026-10-31",
-  "source_packet_sha256": "6fd822393eb336a326983bf8551f2d5e8f85769078448199635a3816e0d73cd4",
+  "generated_at": "2026-12-13T05:19:57.401434+00:00",
+  "data_cutoff": "2026-11-30",
+  "source_packet_sha256": "3aeb735df719ab7141850e6a5e11f8d8cd18f9baea6daf94f02e8b808a676d12",
   "method": "Deterministic screening only; the rules identify review candidates and do not infer causes or forecasts.",
   "monitoring": {
     "question_count": 26,
-    "qualified_before_editorial_cap": 12,
+    "qualified_before_editorial_cap": 11,
     "displayed_findings": 4,
-    "suppressed_related_findings": 8
+    "suppressed_related_findings": 7
   },
   "qualification_rules": {
     "material_movement": "The primary measure crossed its fixed editorial threshold.",
@@ -25,18 +25,18 @@
     },
     {
       "provider": "Redfin",
-      "release": "2026-11-18-r213006",
-      "sha256": "703304556b04ddc0f83566ec78b11aa04e1df56772dfc89012a138dc46f5aaa3"
+      "release": "2026-12-13-r051846",
+      "sha256": "f6af0b50a9f5125f39a49293fbd1aa25c44cdf0b0b9f62e219163b2e51a01de7"
     },
     {
       "provider": "Realtor.com® Economic Research — Inventory",
-      "release": "2026-11-12-r233458",
-      "sha256": "6faccafc757f167bfa3f9b6a596967cdd8fbad17b437f0d0ef8d2b76c5955381"
+      "release": "2026-12-13-r051917",
+      "sha256": "fb94223e67816d8767b392d9ce6738504b752f45b24947d336660d4b750624a3"
     },
     {
       "provider": "U.S. Bureau of Labor Statistics",
-      "release": "2026-11-12-r233500",
-      "sha256": "4808a997b9eb93772e36d1bd0a73d9e9bb91dca629c3705f68ea9927d8d62844"
+      "release": "2026-12-13-r051957",
+      "sha256": "46c397c85d3e33bd649c457451470f167a30d2c7477bbed4027af9ad1707e211"
     },
     {
       "provider": "Census BPS — preliminary current-year observations",
@@ -93,52 +93,12 @@
       ]
     },
     {
-      "question_id": "active_listing_count-orange-county",
-      "theme": "availability",
-      "kicker": "Local active inventory",
-      "question": "Is active inventory changing broadly across Orange County?",
-      "topic": "active listings in Orange County",
-      "answer": "Orange County active listings increased by 20.7% from one year earlier.",
-      "trigger_fact_id": "realtor-orange-county-active_listing_count",
-      "trigger_fact_ids": [
-        "realtor-orange-county-active_listing_count"
-      ],
-      "fact_ids": [
-        "realtor-orange-county-active_listing_count"
-      ],
-      "period_end": "2026-10-01",
-      "observation_period": "October 2026",
-      "status": "validated",
-      "evidence": [
-        "Orange County: The median local change was +20.7%; among 57 markets with calculable changes, 38 increased, 18 decreased, and 1 was unchanged."
-      ],
-      "sources": "Realtor.com® Economic Research",
-      "source_releases": [
-        {
-          "provider": "Realtor.com® Economic Research",
-          "release": "2026-11-12-r233458"
-        }
-      ],
-      "coverage": "57 of 85 local markets had calculable year-over-year changes",
-      "caveat": "Unweighted median across covered local markets; it is not a county aggregate.",
-      "destination": "activity",
-      "link_label": "Explore Realtor.com inventory",
-      "qualifications": [
-        {
-          "id": "material_movement",
-          "label": "Material movement",
-          "explanation": "The primary measure crossed its fixed editorial threshold."
-        }
-      ],
-      "selection_score": 80.3
-    },
-    {
       "question_id": "price_drop_share-orange-county",
       "theme": "seller_adjustment",
       "kicker": "Local repricing",
       "question": "Are sellers changing prices more often across Orange County?",
       "topic": "seller repricing in Orange County",
-      "answer": "Orange County active listings with price drops increased by 4.3 percentage points; 34 of 41 covered local markets increased.",
+      "answer": "Orange County active listings with price drops increased by 6.3 percentage points; 38 of 41 covered local markets increased.",
       "trigger_fact_id": "redfin-orange-county-price_drop_share",
       "trigger_fact_ids": [
         "redfin-orange-county-price_drop_share"
@@ -146,17 +106,17 @@
       "fact_ids": [
         "redfin-orange-county-price_drop_share"
       ],
-      "period_end": "2026-10-31",
-      "observation_period": "October 2026",
+      "period_end": "2026-11-30",
+      "observation_period": "November 2026",
       "status": "validated",
       "evidence": [
-        "Orange County: The median local change was +4.3 percentage points; among 41 markets with calculable changes, 34 increased, 7 decreased, and 0 were unchanged."
+        "Orange County: The median local change was +6.3 percentage points; among 41 markets with calculable changes, 38 increased, 3 decreased, and 0 were unchanged."
       ],
       "sources": "Redfin",
       "source_releases": [
         {
           "provider": "Redfin",
-          "release": "2026-11-18-r213006"
+          "release": "2026-12-13-r051846"
         }
       ],
       "coverage": "41 of 42 local markets had calculable year-over-year changes",
@@ -172,10 +132,50 @@
         {
           "id": "broad_local_shift",
           "label": "Broad local shift",
-          "explanation": "34 of 41 covered local markets increased; the median change also reached at least half of its editorial threshold."
+          "explanation": "38 of 41 covered local markets increased; the median change also reached at least half of its editorial threshold."
         }
       ],
-      "selection_score": 76.3
+      "selection_score": 88.2
+    },
+    {
+      "question_id": "active_listing_count-orange-county",
+      "theme": "availability",
+      "kicker": "Local active inventory",
+      "question": "Is active inventory changing broadly across Orange County?",
+      "topic": "active listings in Orange County",
+      "answer": "Orange County active listings increased by 20.6% from one year earlier.",
+      "trigger_fact_id": "realtor-orange-county-active_listing_count",
+      "trigger_fact_ids": [
+        "realtor-orange-county-active_listing_count"
+      ],
+      "fact_ids": [
+        "realtor-orange-county-active_listing_count"
+      ],
+      "period_end": "2026-11-01",
+      "observation_period": "November 2026",
+      "status": "validated",
+      "evidence": [
+        "Orange County: The median local change was +20.6%; among 52 markets with calculable changes, 38 increased, 12 decreased, and 2 were unchanged."
+      ],
+      "sources": "Realtor.com® Economic Research",
+      "source_releases": [
+        {
+          "provider": "Realtor.com® Economic Research",
+          "release": "2026-12-13-r051917"
+        }
+      ],
+      "coverage": "52 of 86 local markets had calculable year-over-year changes",
+      "caveat": "Unweighted median across covered local markets; it is not a county aggregate.",
+      "destination": "activity",
+      "link_label": "Explore Realtor.com inventory",
+      "qualifications": [
+        {
+          "id": "material_movement",
+          "label": "Material movement",
+          "explanation": "The primary measure crossed its fixed editorial threshold."
+        }
+      ],
+      "selection_score": 81.7
     },
     {
       "question_id": "pending_ratio-orange-county",
@@ -183,7 +183,7 @@
       "kicker": "Pending activity",
       "question": "Is pending activity changing relative to active inventory in Orange County?",
       "topic": "pending activity in Orange County",
-      "answer": "Orange County pending-to-active ratio decreased by 14.8 percentage points from one year earlier.",
+      "answer": "Orange County pending-to-active ratio decreased by 17.7 percentage points from one year earlier.",
       "trigger_fact_id": "realtor-orange-county-pending_ratio",
       "trigger_fact_ids": [
         "realtor-orange-county-pending_ratio"
@@ -191,20 +191,20 @@
       "fact_ids": [
         "realtor-orange-county-pending_ratio"
       ],
-      "period_end": "2026-10-01",
-      "observation_period": "October 2026",
+      "period_end": "2026-11-01",
+      "observation_period": "November 2026",
       "status": "validated",
       "evidence": [
-        "Orange County: The median local change was -14.8 percentage points; among 57 markets with calculable changes, 10 increased, 47 decreased, and 0 were unchanged."
+        "Orange County: The median local change was -17.7 percentage points; among 52 markets with calculable changes, 7 increased, 45 decreased, and 0 were unchanged."
       ],
       "sources": "Realtor.com® Economic Research",
       "source_releases": [
         {
           "provider": "Realtor.com® Economic Research",
-          "release": "2026-11-12-r233458"
+          "release": "2026-12-13-r051917"
         }
       ],
-      "coverage": "57 of 85 local markets had calculable year-over-year changes",
+      "coverage": "52 of 86 local markets had calculable year-over-year changes",
       "caveat": "Unweighted median across covered local markets; it is not a county aggregate.",
       "destination": "activity",
       "link_label": "Explore Realtor.com demand",
@@ -215,7 +215,7 @@
           "explanation": "The primary measure crossed its fixed editorial threshold."
         }
       ],
-      "selection_score": 74.1
+      "selection_score": 80.0
     }
   ]
 }
