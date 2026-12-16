@@ -1,5 +1,11 @@
 {
   "providers": {
+    "acs": {
+      "consecutive_failures": 1,
+      "last_attempt_at": "2026-12-16T07:08:25+00:00",
+      "last_exit_code": 1,
+      "last_run_id": "49740974771"
+    },
     "cpi": {
       "consecutive_failures": 0,
       "last_attempt_at": "2026-12-13T05:19:58+00:00",
