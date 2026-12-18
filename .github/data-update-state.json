@@ -8,10 +8,10 @@
     },
     "cpi": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2026-12-13T05:19:58+00:00",
+      "last_attempt_at": "2026-12-18T18:14:35+00:00",
       "last_exit_code": 0,
-      "last_run_id": "49070835880",
-      "last_success_at": "2026-12-13T05:19:58+00:00"
+      "last_run_id": "50357856759",
+      "last_success_at": "2026-12-18T18:14:35+00:00"
     },
     "hcd": {
       "consecutive_failures": 0,
@@ -22,31 +22,31 @@
     },
     "permits": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2026-12-13T05:19:58+00:00",
+      "last_attempt_at": "2026-12-18T18:14:35+00:00",
       "last_exit_code": 0,
-      "last_run_id": "49070835880",
-      "last_success_at": "2026-12-13T05:19:58+00:00"
+      "last_run_id": "50357856759",
+      "last_success_at": "2026-12-18T18:14:35+00:00"
     },
     "realtor": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2026-12-13T05:19:58+00:00",
+      "last_attempt_at": "2026-12-18T18:14:35+00:00",
       "last_exit_code": 0,
-      "last_run_id": "49070835880",
-      "last_success_at": "2026-12-13T05:19:58+00:00"
+      "last_run_id": "50357856759",
+      "last_success_at": "2026-12-18T18:14:35+00:00"
     },
     "redfin": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2026-12-13T05:19:58+00:00",
+      "last_attempt_at": "2026-12-18T18:14:35+00:00",
       "last_exit_code": 0,
-      "last_run_id": "49070835880",
-      "last_success_at": "2026-12-13T05:19:58+00:00"
+      "last_run_id": "50357856759",
+      "last_success_at": "2026-12-18T18:14:35+00:00"
     },
     "zillow": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2026-12-13T05:19:58+00:00",
+      "last_attempt_at": "2026-12-18T18:14:35+00:00",
       "last_exit_code": 0,
-      "last_run_id": "49070835880",
-      "last_success_at": "2026-12-13T05:19:58+00:00"
+      "last_run_id": "50357856759",
+      "last_success_at": "2026-12-18T18:14:35+00:00"
     }
   },
   "schema_version": 1

@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "automatic_snapshot",
-  "generated_at": "2026-12-13T05:19:57.401434+00:00",
+  "generated_at": "2026-12-18T18:12:50Z",
   "data_cutoff": "2026-11-30",
-  "source_packet_sha256": "3aeb735df719ab7141850e6a5e11f8d8cd18f9baea6daf94f02e8b808a676d12",
+  "source_packet_sha256": "66d6ada482aa031cbab0f04867cc0d8d7c4b6b6eb0c4987f81c2fcf5ce746264",
   "method": "Deterministic screening only; the rules identify review candidates and do not infer causes or forecasts.",
   "monitoring": {
-    "question_count": 26,
-    "qualified_before_editorial_cap": 11,
+    "question_count": 27,
+    "qualified_before_editorial_cap": 13,
     "displayed_findings": 4,
-    "suppressed_related_findings": 7
+    "suppressed_related_findings": 9
   },
   "qualification_rules": {
     "material_movement": "The primary measure crossed its fixed editorial threshold.",
@@ -20,8 +20,8 @@
   "source_releases": [
     {
       "provider": "Zillow Research",
-      "release": "2026-11-18-r212826",
-      "sha256": "95f94fb307f66ab0f2526481c72665b3385c817c8681ff2e9ff7e31ef04d9a31"
+      "release": "2026-12-18-r181250",
+      "sha256": "325aef79ba8c39f020d892c65479ef0247e3e961216dccbc14623643a4f592c9"
     },
     {
       "provider": "Redfin",
@@ -89,6 +89,57 @@
         {
           "provider": "U.S. Census Bureau Building Permits Survey",
           "release": "2026-11-28-r205958"
+        }
+      ]
+    },
+    {
+      "question": "Are home values keeping pace with local inflation?",
+      "answer": "No. Los Angeles metro home values changed +0.8% from one year earlier, while LA-area CPI-U changed +3.8% over the same period. The implied inflation-adjusted change was -2.9%.",
+      "trigger_fact_id": "derived-la-real-zhvi",
+      "fact_ids": [
+        "derived-la-real-zhvi",
+        "zillow-la-metro-zhvi",
+        "bls-la-cpi"
+      ],
+      "period_end": "2026-11-30",
+      "observation_period": "November 2026",
+      "status": "validated",
+      "evidence": [
+        "Nominal ZHVI changed +0.8% while LA-area CPI-U changed +3.8%.",
+        "$943,434 compared with $936,071 one year earlier."
+      ],
+      "sources": "Zillow Research + U.S. Bureau of Labor Statistics",
+      "coverage": "Common-month Zillow ZHVI and LA-area CPI-U",
+      "caveat": "Real change is a purchasing-power comparison, not an affordability measure. Not seasonally adjusted; the area index covers Los Angeles and Orange Counties.",
+      "question_id": "real_zhvi-los-angeles-metro",
+      "theme": "prices",
+      "kicker": "Prices after inflation",
+      "topic": "inflation-adjusted home values",
+      "trigger_fact_ids": [
+        "derived-la-real-zhvi"
+      ],
+      "destination": "local",
+      "link_label": "Explore prices and rents",
+      "qualifications": [
+        {
+          "id": "material_movement",
+          "label": "Material movement",
+          "explanation": "The primary measure crossed its fixed editorial threshold."
+        }
+      ],
+      "selection_score": 92.3,
+      "source_releases": [
+        {
+          "provider": "Zillow Research + BLS CPI-U",
+          "release": "2026-12-18-r181250 + 2026-12-13-r051957"
+        },
+        {
+          "provider": "Zillow Research",
+          "release": "2026-12-18-r181250"
+        },
+        {
+          "provider": "U.S. Bureau of Labor Statistics",
+          "release": "2026-12-13-r051957"
         }
       ]
     },
@@ -176,46 +227,6 @@
         }
       ],
       "selection_score": 81.7
-    },
-    {
-      "question_id": "pending_ratio-orange-county",
-      "theme": "market_speed",
-      "kicker": "Pending activity",
-      "question": "Is pending activity changing relative to active inventory in Orange County?",
-      "topic": "pending activity in Orange County",
-      "answer": "Orange County pending-to-active ratio decreased by 17.7 percentage points from one year earlier.",
-      "trigger_fact_id": "realtor-orange-county-pending_ratio",
-      "trigger_fact_ids": [
-        "realtor-orange-county-pending_ratio"
-      ],
-      "fact_ids": [
-        "realtor-orange-county-pending_ratio"
-      ],
-      "period_end": "2026-11-01",
-      "observation_period": "November 2026",
-      "status": "validated",
-      "evidence": [
-        "Orange County: The median local change was -17.7 percentage points; among 52 markets with calculable changes, 7 increased, 45 decreased, and 0 were unchanged."
-      ],
-      "sources": "Realtor.com® Economic Research",
-      "source_releases": [
-        {
-          "provider": "Realtor.com® Economic Research",
-          "release": "2026-12-13-r051917"
-        }
-      ],
-      "coverage": "52 of 86 local markets had calculable year-over-year changes",
-      "caveat": "Unweighted median across covered local markets; it is not a county aggregate.",
-      "destination": "activity",
-      "link_label": "Explore Realtor.com demand",
-      "qualifications": [
-        {
-          "id": "material_movement",
-          "label": "Material movement",
-          "explanation": "The primary measure crossed its fixed editorial threshold."
-        }
-      ],
-      "selection_score": 80.0
     }
   ]
 }
