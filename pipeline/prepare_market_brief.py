@@ -239,15 +239,39 @@ def _qualification(item: dict[str, Any]) -> list[dict[str, str]]:
     return output
 
 
+def _local_median_answer(item: dict[str, Any], paths: set[str]) -> str:
+    """The county defines the pool. Each calculable local change has equal weight."""
+    markets = {"redfin": "cities and communities", "realtor": "ZIP codes"}.get(
+        item["id"].partition("-")[0], "local markets"
+    )
+    metric = item["metric_label"].lower()
+    if item["metric"] in {"price_drop_share", "sold_above_original_share"}:
+        metric = f"the share of {metric}"
+    elif item["metric"] == "pending_ratio":
+        metric = f"the {metric}"
+    count = item["calculable_count"]
+    if "broad_local_shift" in paths:
+        movement = {"increased": "an increase", "decreased": "a decrease", "unchanged": "no change"}
+        return (
+            f"In {item['geography']}, {item['breadth_count']} of {count} covered {markets} "
+            f"recorded {movement[item['breadth_direction']]} in {metric}. "
+            f"Across all {count}, the unweighted median year-over-year change was {item['change_display']}."
+        )
+    answer = (
+        f"For {metric}, {count} of {item['reference_count']} {item['geography']} {markets} had comparable data. "
+        f"Across those {markets}, the unweighted median year-over-year change was {item['change_display']}."
+    )
+    if "direction_change" in paths:
+        answer += f" The previous month's median year-over-year change was {item['previous_change_display']}."
+    return answer
+
+
 def _section_from_fact(item: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
     qualifications = _qualification(item)
-    if any(rule["id"] == "broad_local_shift" for rule in qualifications):
-        answer = (
-            f"{item['geography']} {item['metric_label'].lower()} "
-            f"{_change_phrase(item)}; {item['breadth_count']} of {item['calculable_count']} covered local markets "
-            f"{item['breadth_direction']}."
-        )
-    elif any(rule["id"] == "direction_change" for rule in qualifications):
+    paths = {rule["id"] for rule in qualifications}
+    if "calculable_count" in item:
+        answer = _local_median_answer(item, paths)
+    elif "direction_change" in paths:
         answer = (
             f"The direction changed. {item['geography']} {item['metric_label'].lower()} {_change_phrase(item)} "
             f"after a preceding year-over-year change of {item['previous_change_display']}."
@@ -343,16 +367,20 @@ def expanded_question_pool(packet: dict[str, Any]) -> list[dict[str, Any]]:
         else:
             meaningful = abs(related[0]["change"] - related[1]["change"]) >= relationship["minimum_gap"]
         period_end = max(month_end(item["period"]) for item in related)
+        if all("calculable_count" in item for item in related):
+            answer = " ".join(_local_median_answer(item, set()) for item in related)
+        else:
+            answer = (
+                f"The indicators diverged. {related[0]['metric_label']} {_change_phrase(related[0])}, while "
+                f"{related[1]['metric_label'].lower()} {_change_phrase(related[1])}."
+            )
         sections.append({
             "question_id": relationship["id"],
             "theme": relationship["theme"],
             "kicker": relationship["kicker"],
             "question": relationship["question"],
             "topic": relationship["topic"],
-            "answer": (
-                f"The indicators diverged. {related[0]['metric_label']} {_change_phrase(related[0])}, while "
-                f"{related[1]['metric_label'].lower()} {_change_phrase(related[1])}."
-            ),
+            "answer": answer,
             "trigger_fact_ids": relationship["fact_ids"],
             "fact_ids": relationship["fact_ids"],
             "period_end": period_end,

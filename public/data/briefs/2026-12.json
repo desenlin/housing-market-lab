@@ -6,7 +6,7 @@
   "prepared_at": "2026-12-18",
   "title": "December 2026 Housing Market Brief",
   "headline": "New evidence on residential permitting, inflation-adjusted home values, seller repricing in Orange County, and active listings in Orange County",
-  "summary": "Yes. Los Angeles metro YTD permits rose 41.7%. No. Los Angeles metro home values changed +0.8% from one year earlier, while LA-area CPI-U changed +3.8% over the same period. The implied inflation-adjusted change was -2.9%. Orange County active listings with price drops increased by 6.3 percentage points; 38 of 41 covered local markets increased. Orange County active listings increased by 20.6% from one year earlier.",
+  "summary": "Yes. Los Angeles metro YTD permits rose 41.7%. No. Los Angeles metro home values changed +0.8% from one year earlier, while LA-area CPI-U changed +3.8% over the same period. The implied inflation-adjusted change was -2.9%. In Orange County, 38 of 41 covered cities and communities recorded an increase in the share of active listings with price drops. Across all 41, the unweighted median year-over-year change was +6.3 percentage points. For active listings, 52 of 86 Orange County ZIP codes had comparable data. Across those ZIP codes, the unweighted median year-over-year change was +20.6%.",
   "reconstruction_note": "Prepared from the Lab’s validated fact packet. Each finding retains its observation period and source release; later provider revisions do not silently alter this archived edition.",
   "source_packet_sha256": "66d6ada482aa031cbab0f04867cc0d8d7c4b6b6eb0c4987f81c2fcf5ce746264",
   "source_releases": [
@@ -152,7 +152,7 @@
       "kicker": "Local repricing",
       "question": "Are sellers changing prices more often across Orange County?",
       "topic": "seller repricing in Orange County",
-      "answer": "Orange County active listings with price drops increased by 6.3 percentage points; 38 of 41 covered local markets increased.",
+      "answer": "In Orange County, 38 of 41 covered cities and communities recorded an increase in the share of active listings with price drops. Across all 41, the unweighted median year-over-year change was +6.3 percentage points.",
       "trigger_fact_id": "redfin-orange-county-price_drop_share",
       "trigger_fact_ids": [
         "redfin-orange-county-price_drop_share"
@@ -197,7 +197,7 @@
       "kicker": "Local active inventory",
       "question": "Is active inventory changing broadly across Orange County?",
       "topic": "active listings in Orange County",
-      "answer": "Orange County active listings increased by 20.6% from one year earlier.",
+      "answer": "For active listings, 52 of 86 Orange County ZIP codes had comparable data. Across those ZIP codes, the unweighted median year-over-year change was +20.6%.",
       "trigger_fact_id": "realtor-orange-county-active_listing_count",
       "trigger_fact_ids": [
         "realtor-orange-county-active_listing_count"
