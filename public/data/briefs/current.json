@@ -149,7 +149,7 @@
       "kicker": "Local repricing",
       "question": "Are sellers changing prices more often across Orange County?",
       "topic": "seller repricing in Orange County",
-      "answer": "Orange County active listings with price drops increased by 6.3 percentage points; 38 of 41 covered local markets increased.",
+      "answer": "In Orange County, 38 of 41 covered cities and communities recorded an increase in the share of active listings with price drops. Across all 41, the unweighted median year-over-year change was +6.3 percentage points.",
       "trigger_fact_id": "redfin-orange-county-price_drop_share",
       "trigger_fact_ids": [
         "redfin-orange-county-price_drop_share"
@@ -194,7 +194,7 @@
       "kicker": "Local active inventory",
       "question": "Is active inventory changing broadly across Orange County?",
       "topic": "active listings in Orange County",
-      "answer": "Orange County active listings increased by 20.6% from one year earlier.",
+      "answer": "For active listings, 52 of 86 Orange County ZIP codes had comparable data. Across those ZIP codes, the unweighted median year-over-year change was +20.6%.",
       "trigger_fact_id": "realtor-orange-county-active_listing_count",
       "trigger_fact_ids": [
         "realtor-orange-county-active_listing_count"
