@@ -1,6 +1,25 @@
 # Dependency security record
 
-Reviewed December 7, 2026.
+Reviewed December 22, 2026.
+
+## December 21 dependency audit
+
+The [scheduled audit at `dfff8b4`](https://github.com/desenlin/housing-market-lab/actions/runs/50923018781)
+flagged Vite and semver. A fresh audit on December 22 also flagged es-toolkit.
+
+| Package | Previous version | Updated version | Advisory |
+| --- | --- | --- | --- |
+| `vite` | 8.1.6 | 8.1.7 | [Critical, development server](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) |
+| `semver` | 6.3.1 | 6.3.2 | [Moderate, range parsing](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
+| `semver` | 7.8.0 and 7.8.5 | 7.8.6 | [Moderate, range parsing](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
+| `es-toolkit` | 1.50.0 | 1.54.0 | [High, template compilation](https://github.com/advisories/GHSA-mc5p-3gj7-h877) |
+
+The local Vite server listens on all interfaces. GitHub Pages serves the
+static export from `dist/client`. The Vite patch keeps the project on 8.1
+and brings in compatible Rolldown 1.1.8 bindings. The lockfile updates all
+four semver copies and the es-toolkit dependency of Recharts within their
+existing version ranges. The full audit still includes development dependencies
+and fails on every moderate or higher finding.
 
 ## December 7 dependency audit
 
