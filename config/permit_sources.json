@@ -5,6 +5,7 @@
   "methodology_page": "https://www.census.gov/construction/bps/methodology.html",
   "documentation_page": "https://www2.census.gov/econ/bps/Documentation/placeasc.pdf",
   "annual_directory": "https://www2.census.gov/econ/bps/Place/West%20Region/",
+  "combined_directory": "https://www2.census.gov/econ/bps/Place/Combined%20Regions/",
   "monthly_directory": "https://www2.census.gov/econ/bps/Detailed%20Revised%20Monthly/West%20Region/",
   "acs_table_url": "https://www2.census.gov/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/acsdt5y{year}-b25001.dat",
   "annual_start_year": 1980,

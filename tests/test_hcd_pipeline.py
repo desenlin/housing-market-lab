@@ -28,6 +28,22 @@ def row(year=2018, unit_type="ADU"):
 
 
 class HcdTests(unittest.TestCase):
+    def test_unit_category_aliases_preserve_other_and_both_stage_totals(self):
+        rows = [row(unit_type=code) for code in
+                ("2 to 4", "2-4", " 2  TO  4 ", "2 – 4", "sfd", "5+", "ADU", "unknown", None)]
+        rows[0].update(permits=24, permits_i10=24, completions=0, completions_i10=0)
+        cell = build(rows, [region()], config(), 2018)["regions"][0]["annual"][0]
+        for stage, units, total in [("permits", 30, 40), ("completions", 6, 16)]:
+            with self.subTest(stage=stage):
+                item = cell[stage]
+                self.assertEqual(item["types"]["2-4"], units)
+                self.assertEqual(item["types"]["Other"], 4)
+                for key in ("SFD", "5+", "ADU"):
+                    self.assertEqual(item["types"][key], 2)
+                self.assertEqual(sum(item["types"].values()), total)
+                self.assertEqual(item["total"], total)
+                self.assertEqual(sum(item["income"]), total)
+
     def test_date_groups_exclude_prior_stages_and_flag_missing_dates(self):
         fields = ['CNTY_NAME', 'JURIS_NAME', 'YEAR', 'UNIT_CAT']
         for prefix, total, date in STAGES.values():

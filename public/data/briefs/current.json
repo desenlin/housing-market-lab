@@ -192,7 +192,7 @@
       "question_id": "active_listing_count-orange-county",
       "theme": "availability",
       "kicker": "Local active inventory",
-      "question": "Is active inventory changing broadly across Orange County?",
+      "question": "How have active listings changed in Orange County ZIP codes with comparable data?",
       "topic": "active listings in Orange County",
       "answer": "For active listings, 52 of 86 Orange County ZIP codes had comparable data. Across those ZIP codes, the unweighted median year-over-year change was +20.6%.",
       "trigger_fact_id": "realtor-orange-county-active_listing_count",

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Publish final-history and provisional Building Permits Survey releases.
 
-SOCDS republishes the Census Bureau's Building Permits Survey.  This updater
-uses Census's documented West-region place files because they are small,
-comma-delimited, and do not require parsing HUD's national Access archive.
 Final annual history and open preliminary years advance independently.
+Only cumulative revised files supply the monthly series. Single-month place
+files are useful for checking a format change at matching release dates.
 """
 
 from __future__ import annotations
@@ -21,6 +20,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 try:
@@ -125,24 +126,45 @@ def fetch_metadata(url: str) -> dict[str, Any]:
         }
 
 
-def discover_annual_files(directory: str) -> dict[int, tuple[int, str]]:
-    return {
-        int(year): (0, f"{directory}{filename}")
-        for filename, year in re.findall(r'href="(we(\d{4})a\.txt)"', fetch_text(directory), re.I)
-    }
+def listing(directory: str) -> str:
+    try:
+        return fetch_text(directory)
+    except HTTPError as error:
+        if error.code in (404, 410):
+            return ""  # A retired directory is safe only if coverage checks still pass.
+        raise
+
+
+def discover_annual_files(directory: str, combined: str) -> dict[int, tuple[int, str]]:
+    matches = {}
+    for base in (directory, combined):
+        for filename, year in re.findall(r'href="((?:we|pl)(\d{4})a\.txt)"', listing(base), re.I):
+            matches.setdefault(int(year), (0, base + filename))
+    return matches
+
+
+def revised_files(directory: str) -> dict[tuple[int, int], str]:
+    # Discover only listed revised products. A plYYMMc file is a single
+    # month's original estimate, even if republished in the current release.
+    parent = urljoin(directory, "../")
+    index = listing(parent)
+    pages = [(directory, listing(directory)), (parent, index)]
+    for link in re.findall(r'href="(Combined%20Regions/)"', index, re.I):
+        pages.append((parent + link, listing(parent + link)))
+    files = {}
+    for base, page in pages:
+        for filename, yy, mm in re.findall(r'href="((?:we|pl)(\d{2})(0[1-9]|1[0-2])r\.txt)"', page, re.I):
+            year = (2000 if int(yy) < 80 else 1900) + int(yy)
+            files.setdefault((year, int(mm)), base + filename)
+    return files
 
 
 def discover_monthly_files(directory: str) -> dict[int, tuple[int, str]]:
     matches: dict[int, tuple[int, str]] = {}
-    for filename, short_year_text, month_text in re.findall(
-        r'href="(we(\d{2})(\d{2})r\.txt)"', fetch_text(directory), re.I
-    ):
-        short_year = int(short_year_text)
-        year = 2000 + short_year if short_year < 80 else 1900 + short_year
-        month = int(month_text)
+    for (year, month), url in revised_files(directory).items():
         previous = matches.get(year)
         if previous is None or month > previous[0]:
-            matches[year] = (month, f"{directory}{filename}")
+            matches[year] = (month, url)
     return matches
 
 
@@ -205,6 +227,10 @@ def parse_bps(raw: bytes, source_year: int, allowed_counties: set[str]) -> list[
     if name_index is None:
         raise ValueError("BPS place-name column was not found")
     estimated_units = [name_index + 2 + 3 * offset for offset in range(4)]
+    if source_index is not None:
+        for label, index in zip(("1-unit", "2-units", "3-4 units", "5+ units"), estimated_units):
+            if header_index(header_a, header_b, label, "Units") != index:
+                raise ValueError(f"Unexpected monthly BPS column for {label} units")
     reported_units = [name_index + 14 + 3 * offset for offset in range(4)]
     minimum_width = estimated_units[-1] + 1
     parsed: list[dict[str, Any]] = []
@@ -214,12 +240,19 @@ def parse_bps(raw: bytes, source_year: int, allowed_counties: set[str]) -> list[
         county_fips = row[3].strip().zfill(3)
         if county_fips not in allowed_counties:
             continue
+        if source_index is not None:
+            if not re.fullmatch(r"\d{6}", row[0].strip()):
+                raise ValueError("Invalid monthly BPS survey date")
+            if any(not row[i].strip().isdigit() for i in estimated_units):
+                raise ValueError("Invalid or missing monthly BPS unit count")
         components = [integer(row[index]) for index in estimated_units]
         total = sum(components)
         reported = None
         if len(row) > reported_units[-1]:
             reported = sum(integer(row[index]) for index in reported_units)
         raw_date = row[0].strip()
+        if months_index is not None and source_year >= 2022 and raw_date != str(source_year):
+            raise ValueError(f"Unexpected BPS annual date {raw_date!r} for {source_year}")
         if len(raw_date) >= 6 and raw_date[:4].isdigit():
             date = f"{raw_date[:4]}-{raw_date[4:6]}"
         elif len(raw_date) == 4 and raw_date.isdigit() and int(raw_date[:2]) <= 99:
@@ -237,6 +270,7 @@ def parse_bps(raw: bytes, source_year: int, allowed_counties: set[str]) -> list[
             "name": name,
             "is_unincorporated": unincorporated,
             "single_unit": components[0],
+            "unit_components": tuple(components),
             "small_multifamily": components[1] + components[2],
             "large_multifamily": components[3],
             "total_units": total,
@@ -248,11 +282,39 @@ def parse_bps(raw: bytes, source_year: int, allowed_counties: set[str]) -> list[
     return parsed
 
 
+def monthly_key(row: dict[str, Any]) -> tuple[str, str, str, str]:
+    # The state has already been filtered to California. County keeps the
+    # two unincorporated offices distinct even though both report 99990.
+    return row["date"], row["county_fips"], row["bps_id"], row["fips_place"]
+
+
+def checked_months(raw: bytes, year: int, months: range, reference: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate the full month × permit office grid before any series aggregation."""
+    counties = {item["county_fips"] for item in reference}
+    expected = {
+        (f"{year}-{month:02d}", item["county_fips"], item["bps_id"], item["fips_place"] or "99990")
+        for month in months for item in reference
+    }
+    rows = parse_bps(raw, year, counties)
+    for row in rows:
+        key = monthly_key(row)
+        if key not in expected:
+            raise ValueError(f"Unexpected or duplicate monthly BPS record: {key}")
+        expected.remove(key)
+        if not re.fullmatch(r"\d", row["source_code"] or ""):
+            raise ValueError(f"Missing or invalid monthly BPS source code: {key}")
+    if expected:
+        raise ValueError(f"Missing {len(expected)} monthly BPS records, including {min(expected)}")
+    return rows
+
+
 def current_reference(raw: bytes, final_year: int, config: dict[str, Any]) -> list[dict[str, Any]]:
     rows = parse_bps(raw, final_year, set(config["counties"]))
     reference = []
     counts: dict[str, int] = {}
     for row in rows:
+        if row["date"] != str(final_year) or row["months_reported"] is None:
+            raise ValueError("Expected a final annual BPS file with months reported")
         county = config["counties"][row["county_fips"]]
         unincorporated = row["is_unincorporated"]
         if not unincorporated and not row["fips_place"]:
@@ -298,6 +360,8 @@ def sources_unchanged(manifest: dict[str, Any] | None, urls: list[str]) -> bool:
     if not manifest:
         return False
     previous = {source.get("url"): source for source in manifest.get("sources", [])}
+    if set(previous) != set(urls):
+        return False
     for url in urls:
         prior = previous.get(url)
         if not prior:
@@ -499,16 +563,73 @@ def download_many(urls: list[str], cache_dir: Path | None) -> dict[str, tuple[by
     return results
 
 
+def compare_combined(config: dict[str, Any], year: int, cache: Path | None) -> None:
+    """Compare like vintages, then quantify revisions separately. Never publish."""
+    base = config["combined_directory"]
+    combined = {int(mm): base + name for name, mm in re.findall(
+        rf'href="(pl{year % 100:02d}(0[1-9]|1[0-2])c\.txt)"', listing(base), re.I)}
+    revised = {m: url for (y, m), url in revised_files(config["monthly_directory"]).items() if y == year}
+    if not combined or set(combined) != set(revised) or set(combined) != set(range(1, max(combined) + 1)):
+        raise ValueError(f"Incomplete BPS overlap for {year}: combined {sorted(combined)}, revised {sorted(revised)}")
+    annual = discover_annual_files(config["annual_directory"], base)
+    final = max(annual)
+    reference = current_reference(fetch_bytes(annual[final][1], cache)[0], final, config)
+    print(f"Final annual reference: {annual[final][1]} ({len(reference)} jurisdictions)")
+    downloaded = download_many([*combined.values(), *revised.values()], cache)
+    originals = {}
+    for month in sorted(combined):
+        single = checked_months(downloaded[combined[month]][0], year, range(month, month + 1), reference)
+        cumulative = checked_months(downloaded[revised[month]][0], year, range(1, month + 1), reference)
+        revised_rows = {monthly_key(r): r for r in cumulative}
+        for row in single:
+            key = monthly_key(row)
+            prior = revised_rows[key]
+            if any(row[field] != prior[field] for field in ("unit_components", "source_code")):
+                raise ValueError(f"BPS count or source code mismatch at matching vintage: {key}")
+            originals[key] = row
+        print(f"{year}-{month:02d}: {len(single)} matching offices, four unit counts and source codes")
+    # The last cumulative file contains late reports and corrections for earlier months.
+    print(json.dumps({
+        "records": len(originals),
+        "reported_zeros": sum(r["total_units"] == 0 and r["source_code"] != "5" for r in originals.values()),
+        "imputed": sum(r["source_code"] == "5" for r in originals.values()),
+        "initial_units": sum(r["total_units"] for r in originals.values()),
+        "revised_units": sum(r["total_units"] for r in revised_rows.values()),
+        "changed_components": sum(r["unit_components"] != revised_rows[k]["unit_components"] for k, r in originals.items()),
+        "changed_codes": sum(r["source_code"] != revised_rows[k]["source_code"] for k, r in originals.items()),
+    }))
+
+
+def open_monthly_years(files: dict[int, tuple[int, str]], final_year: int, previous: dict[str, Any] | None) -> list[int]:
+    years = sorted(y for y in files if y > final_year)
+    if not years or years != list(range(final_year + 1, years[-1] + 1)):
+        raise ValueError("Missing provisional BPS monthly year")
+    if any(files[y][0] != 12 for y in years[:-1]):
+        raise ValueError("Incomplete prior open BPS year")
+    last = f"{years[-1]}-{files[years[-1]][0]:02d}"
+    if previous and last < previous.get("latest_observation", ""):
+        raise ValueError("BPS monthly source would remove previously published months")
+    return years
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache-dir", type=Path, help="Optional download cache for development")
     parser.add_argument("--force-history", action="store_true", help="Rebuild final history even when its final year is unchanged")
+    parser.add_argument("--compare-combined", type=int, metavar="YEAR", help="Compare national and cumulative place files without publishing")
     args = parser.parse_args()
     config = load_config()
-    annual_files = discover_annual_files(config["annual_directory"])
+    if args.compare_combined is not None:
+        compare_combined(config, args.compare_combined, args.cache_dir)
+        return
+    annual_files = discover_annual_files(config["annual_directory"], config["combined_directory"])
     monthly_files = discover_monthly_files(config["monthly_directory"])
     final_year = max(year for year in annual_files if year >= int(config["annual_start_year"]))
     history_manifest = load_manifest("history")
+    if history_manifest and final_year < int(history_manifest["latest_final_year"]):
+        raise ValueError("BPS final annual directory regressed")
+    provisional_manifest = load_manifest("provisional")
+    open_years = open_monthly_years(monthly_files, final_year, provisional_manifest)
     rebuild_history = args.force_history or not history_manifest or history_manifest.get("latest_final_year") != final_year
     housing_stock: dict[str, int]
     if history_manifest and not rebuild_history:
@@ -546,7 +667,7 @@ def main() -> None:
             sources.append(info)
         for year in monthly_years:
             raw, info = downloaded[monthly_files[year][1]]
-            monthly_rows.extend(parse_bps(raw, year, set(config["counties"])))
+            monthly_rows.extend(checked_months(raw, year, range(1, 13), reference))
             sources.append(info)
         annual_dataset = build_dataset(annual_rows, reference, "Annual", "Final", housing_stock, int(config["acs_year"]))
         monthly_dataset = build_dataset(monthly_rows, reference, "Monthly", "Final", housing_stock, int(config["acs_year"]))
@@ -575,11 +696,7 @@ def main() -> None:
             int(config["max_history_bytes"]),
         )
 
-    open_years = sorted(year for year in monthly_files if year > final_year and year >= int(config["monthly_start_year"]))
-    if not open_years:
-        raise ValueError("No provisional BPS monthly year is available")
     provisional_urls = [monthly_files[year][1] for year in open_years]
-    provisional_manifest = load_manifest("provisional")
     # A history rebuild may pick up corrections to the fixed ACS denominator
     # or jurisdiction reference. Apply those inputs to open years as well.
     if not rebuild_history and sources_unchanged(provisional_manifest, provisional_urls):
@@ -590,7 +707,7 @@ def main() -> None:
     provisional_sources = []
     for year in open_years:
         raw, info = downloaded[monthly_files[year][1]]
-        provisional_rows.extend(parse_bps(raw, year, set(config["counties"])))
+        provisional_rows.extend(checked_months(raw, year, range(1, monthly_files[year][0] + 1), reference))
         provisional_sources.append(info)
     provisional_dataset = build_dataset(provisional_rows, reference, "Monthly", "Preliminary", housing_stock, int(config["acs_year"]))
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")

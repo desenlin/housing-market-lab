@@ -28,6 +28,10 @@ class LocalMedianTests(unittest.TestCase):
         sections = {s["question_id"]: s for s in snapshot["sections"]}
         drops = sections["price_drop_share-orange-county"]["answer"]
         listings = sections["active_listing_count-orange-county"]["answer"]
+        inventory = sections["active_listing_count-orange-county"]
+        self.assertIn("ZIP codes with comparable data", inventory["question"])
+        self.assertNotIn("broad", inventory["question"])
+        self.assertNotIn("broad_local_shift", [rule["id"] for rule in inventory["qualifications"]])
         for answer in (drops, listings):
             self.assertIn("unweighted median year-over-year change", answer)
             self.assertIn("Orange County", answer)

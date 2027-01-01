@@ -11,12 +11,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import tempfile
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 try:
     from pipeline.storage import atomic_write, compact_json
@@ -34,6 +36,14 @@ STAGES = {"permits": ("BP", "NO_BUILDING_PERMITS", "BP_ISSUE_DT1"),
 TYPES = {"SFD": "Single-family detached", "SFA": "Single-family attached",
          "2-4": "2–4 units", "5+": "5+ units", "ADU": "Accessory dwelling units",
          "MH": "Manufactured housing", "Other": "Other / unspecified"}
+
+
+def unit_category(value):
+    # Table A2 uses "2 to 4" while the Lab's stable series key is "2-4".
+    code = (value or "").strip().upper()
+    if re.fullmatch(r"2\s*(?:TO|[-–—])\s*4", code):
+        return "2-4"
+    return code if code in TYPES else "Other"
 
 
 def request(action, **params):
@@ -155,7 +165,7 @@ def build(rows, regions, config, end_year):
             for stage in STAGES}})
         cell["records"] += int(row["records"])
         audit["source_records"] += int(row["records"])
-        unit_type = row["UNIT_CAT"] if row["UNIT_CAT"] in TYPES else "Other"
+        unit_type = unit_category(row["UNIT_CAT"])
         for stage in STAGES:
             item = cell[stage]
             total = float(row[stage])
@@ -264,7 +274,7 @@ def main():
     resource = request('resource_show', id=config['resource_id'])
     if not resource.get('datastore_active'):
         raise ValueError('HCD DataStore unavailable')
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("America/Los_Angeles"))
     end_year = now.year-1  # No current-year partial APRs.
     stamp = {"resource_id": config['resource_id'], "last_modified": resource.get('last_modified'),
              "size": resource.get('size'), "end_year": end_year, "schema_version": 1,

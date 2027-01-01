@@ -1,10 +1,11 @@
 {
   "providers": {
     "acs": {
-      "consecutive_failures": 1,
-      "last_attempt_at": "2026-12-16T07:08:25+00:00",
-      "last_exit_code": 1,
-      "last_run_id": "49740974771"
+      "consecutive_failures": 0,
+      "last_attempt_at": "2027-01-01T04:59:10+00:00",
+      "last_exit_code": 0,
+      "last_run_id": "manual-hcd-bb761a25bbe8-acs-2025-embargo",
+      "last_success_at": "2027-01-01T04:59:10+00:00"
     },
     "cpi": {
       "consecutive_failures": 0,
@@ -15,10 +16,10 @@
     },
     "hcd": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2026-12-10T21:58:57+00:00",
+      "last_attempt_at": "2027-01-01T04:59:10+00:00",
       "last_exit_code": 0,
-      "last_run_id": "manual-hcd-2026-12-10-8762c7dc0014",
-      "last_success_at": "2026-12-10T21:58:57+00:00"
+      "last_run_id": "manual-hcd-bb761a25bbe8-acs-2025-embargo",
+      "last_success_at": "2027-01-01T04:59:10+00:00"
     },
     "permits": {
       "consecutive_failures": 0,

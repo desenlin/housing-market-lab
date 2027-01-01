@@ -7,6 +7,27 @@ from pipeline.update_acs import build_dataset, derive, main, parse_api, share, v
 
 
 class AcsPipelineTests(unittest.TestCase):
+    def test_only_the_requested_five_year_embargo_defers_the_probe(self):
+        config = {"summary_file_base": "https://www2.census.gov/acs", "latest_year": 2024, "comparison_year": 2019}
+        challenge = 'Basic realm="Embargo for ACS 2025 5-year Summary Files"'
+        def unauthorized(realm):
+            return urllib.error.HTTPError("url", 401, "Unauthorized", {"WWW-Authenticate": realm}, None)
+        with patch("sys.argv", ["update_acs.py"]), \
+             patch("pipeline.update_acs.load_config", return_value=config), \
+             patch("pipeline.update_acs.current_release", return_value=({"latest_year": 2024}, None)), \
+             patch("urllib.request.urlopen", side_effect=unauthorized(challenge)) as probe, \
+             patch("pipeline.update_acs.publish") as publish, patch("pipeline.update_acs.atomic_write") as write:
+            main()
+            self.assertEqual(probe.call_count, 1)
+            self.assertEqual(probe.call_args.args[0].method, "HEAD")
+            publish.assert_not_called()
+            write.assert_not_called()
+        for other in ("", 'Basic realm="Unauthorized"', challenge.replace("2025", "2024"),
+                      challenge.replace("5-year", "1-year")):
+            with self.subTest(other=other), patch("urllib.request.urlopen", side_effect=unauthorized(other)):
+                with self.assertRaisesRegex(RuntimeError, "HTTP 401"):
+                    vintage_available(config, 2025)
+
     def test_absent_vintage_is_distinct_from_failed_availability_check(self):
         config = {"summary_file_base": "https://example.test/acs"}
         for code in (404, 410):
