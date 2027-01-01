@@ -4,6 +4,7 @@
   "reviewed_on": "2026-09-20",
   "reference_review_due": "2027-01-15",
   "reference_review": [
+    "Before the February 24, 2027 Census change, run python pipeline/update_permits.py --compare-combined 2026. Check every available month, all 124 jurisdiction keys (both county-specific 99990s), four unit counts and source codes. Verify revised-monthly and final-annual feeds separately. See DATA_SOURCES.md.",
     "Review Census place, county, Gazetteer and ZCTA vintages in pipeline/update_data.py; compare geography coverage before changing them.",
     "Review the metro population date and selected metro ranks in config/sources.json.",
     "Review the fixed ACS housing-stock year in config/permit_sources.json and the HCD calculation fingerprint; a denominator change requires a consistent rebuild and methods update.",

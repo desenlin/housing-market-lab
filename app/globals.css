@@ -356,6 +356,8 @@ button, select { font: inherit; }
 .brief-archive-title { display: grid; gap: 4px; }
 .brief-archive-title strong { color: var(--detail-heading); font-size: 14px; }
 .brief-archive-title small { color: var(--detail-copy); font-size: 11px; font-weight: 400; line-height: 1.45; }
+.brief-clarification { margin: 4px 0; padding: 8px 12px; border-left: 3px solid var(--brief-accent); background: var(--brief-archive-bg); color: var(--detail-heading); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.brief-clarification b { display: block; color: var(--brief-accent); }
 .brief-archive-badge { border: 1px solid var(--border); border-radius: 999px; background: var(--brief-badge-bg); padding: 5px 9px; color: var(--brief-badge-fg); font-size: 10px; font-weight: 800; white-space: nowrap; }
 .brief-archive-badge.corrected { border-color: var(--brief-review-border); background: var(--brief-review-bg); color: var(--brief-review-fg); text-transform: capitalize; }
 .brief-archive-body { display: grid; gap: 16px; border-top: 1px solid var(--border); background: var(--brief-archive-bg); padding: 18px; }

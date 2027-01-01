@@ -6,14 +6,16 @@
       "title": "December 2026 Housing Market Brief",
       "status": "published",
       "prepared_at": "2026-12-18",
-      "path": "2026-12.json"
+      "path": "2026-12.json",
+      "clarification": "The inventory finding qualified because of the size of the median change. Only 52 of 86 ZIP codes had comparable data, below the 70% coverage required to assess breadth."
     },
     {
       "issue_month": "2026-11",
       "title": "November 2026 Housing Market Brief",
       "status": "published",
       "prepared_at": "2026-11-12",
-      "path": "2026-11.json"
+      "path": "2026-11.json",
+      "clarification": "The 20.7% increase in active listings is the unweighted median change across 57 of 85 Orange County ZIP codes. The 4.3 percentage point increase in the share with price drops is the unweighted median change across 41 of 42 cities and communities."
     },
     {
       "issue_month": "2026-10",
@@ -27,7 +29,8 @@
       "title": "September 2026 Housing Market Brief",
       "status": "published",
       "prepared_at": "2026-09-14",
-      "path": "2026-09.json"
+      "path": "2026-09.json",
+      "clarification": "The declines of 2.1% in sale price per square foot and 4 days in market time are unweighted medians of local changes. They cover 138 of 140 Los Angeles County cities and communities and 41 of 42 in Orange County, respectively."
     },
     {
       "issue_month": "2026-08",

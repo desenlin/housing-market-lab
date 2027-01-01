@@ -1,9 +1,14 @@
 import csv
 import io
+import json
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from pipeline.update_permits import build_dataset, clean_name, current_reference, main, parse_bps, reference_from_dataset
+from pipeline.update_permits import (
+    build_dataset, checked_months, clean_name, compare_combined, current_reference, discover_annual_files,
+    discover_monthly_files, main, open_monthly_years, parse_bps, reference_from_dataset,
+)
 
 
 def encoded_bps_row(*, modern=False, name="Alhambra", place_fips="00884"):
@@ -40,10 +45,88 @@ def encoded_bps_row(*, modern=False, name="Alhambra", place_fips="00884"):
     return stream.getvalue().encode("latin-1")
 
 
+def monthly_file(records):
+    # Same schema with and without the extra combined-file footnote.
+    a = ["Survey", "State", "6-Digit", "County", "", "FIPS Place"] + [""] * 9 + ["Source", "Place"]
+    b = ["Date", "Code", "ID", "Code", "", "Code"] + [""] * 9 + ["Code", "Name"]
+    for label in ("1-unit", "2-units", "3-4 units", "5+ units"):
+        a.extend(["", label, ""])
+        b.extend(["Bldgs", "Units", "Value"])
+    stream = io.StringIO()
+    writer = csv.writer(stream)
+    writer.writerows([a, b])
+    for month, county, fips, code, components in records:
+        row = [f"2026{month:02d}", "06", "001000", county, "", fips] + [""] * 9 + [code, "Place"]
+        for value in components:
+            row.extend(["", value, ""])
+        writer.writerow([*row, "Coverage note"])
+    return stream.getvalue().encode()
+
+
 class PermitPipelineTest(unittest.TestCase):
+    def test_discovery_keeps_monthly_revisions_and_annual_totals_distinct(self):
+        root = "https://example.test/revised/"
+        listings = {
+            root: '<a href="Combined%20Regions/">',
+            root + "West/": '<a href="we2611r.txt">',
+            root + "Combined%20Regions/": '<a href="pl2612c.txt"><a href="pl2701r.txt">',
+            "annual/": '<a href="we2025a.txt">',
+            "combined/": '<a href="pl2612c.txt"><a href="pl2026a.txt">',
+        }
+        with patch("pipeline.update_permits.fetch_text", side_effect=listings.__getitem__):
+            self.assertEqual(discover_annual_files("annual/", "combined/"),
+                             {2025: (0, "annual/we2025a.txt"), 2026: (0, "combined/pl2026a.txt")})
+            self.assertEqual(discover_monthly_files(root + "West/"),
+                             {2026: (11, root + "West/we2611r.txt"), 2027: (1, root + "Combined%20Regions/pl2701r.txt")})
+
+    def test_open_years_cannot_drop_a_previously_published_month_or_year(self):
+        for files in ({2026: (10, "a")}, {2027: (1, "b")}, {2026: (11, "a"), 2027: (1, "b")}):
+            with self.subTest(files=files), self.assertRaises(ValueError):
+                open_monthly_years(files, 2025, {"latest_observation": "2026-11"})
+        self.assertEqual(open_monthly_years({2026: (12, "a"), 2027: (1, "b")}, 2025, None), [2026, 2027])
+
+    def test_month_grid_retains_county_keys_zeros_and_imputation_and_rejects_gaps(self):
+        reference = [{"county_fips": c, "bps_id": "001000", "fips_place": None} for c in ("037", "059")]
+        la = (1, "037", "99990", "3", [0, 0, 0, 0])
+        oc = (1, "059", "99990", "5", [2, 4, 6, 8])
+        rows = checked_months(monthly_file([la, oc]), 2026, range(1, 2), reference)
+        self.assertEqual([r["total_units"] for r in rows], [0, 20])
+        self.assertEqual([r["source_code"] for r in rows], ["3", "5"])
+        self.assertEqual(rows[1]["small_multifamily"], 10)
+        for records in ([la], [la, la], [la, (2, *oc[1:])], [la, (*oc[:3], "", oc[4])],
+                        [la, (*oc[:4], [2, "", 6, 8])], [la, (1, "059", "99991", "5", oc[4])]):
+            with self.subTest(records=records), self.assertRaises(ValueError):
+                checked_months(monthly_file(records), 2026, range(1, 2), reference)
+
+    def test_overlap_compares_each_vintage_before_reporting_late_revisions(self):
+        config = {"combined_directory": "national/", "monthly_directory": "monthly/", "annual_directory": "annual/",
+                  "counties": {"037": {"name": "Los Angeles County", "expected_jurisdictions": 1}}}
+        annual = encoded_bps_row(modern=True).replace(b"002000", b"001000")
+        jan = (1, "037", "00884", "5", [0, 2, 4, 0])
+        feb = (2, "037", "00884", "3", [0, 0, 0, 0])
+        corrected = (1, "037", "00884", "3", [1, 2, 4, 0])
+        files = {"national/pl2601c.txt": (monthly_file([jan]), {}), "national/pl2602c.txt": (monthly_file([feb]), {}),
+                 "jan": (monthly_file([jan]), {}), "feb": (monthly_file([corrected, feb]), {})}
+        with patch("pipeline.update_permits.listing", return_value='href="pl2601c.txt" href="pl2602c.txt"'), \
+             patch("pipeline.update_permits.discover_annual_files", return_value={2025: (0, "annual")}), \
+             patch("pipeline.update_permits.fetch_bytes", return_value=(annual, {})), \
+             patch("pipeline.update_permits.revised_files", return_value={(2026, 1): "jan", (2026, 2): "feb"}), \
+             patch("pipeline.update_permits.download_many", return_value=files), \
+             patch("pipeline.update_permits.publish") as publish, redirect_stdout(io.StringIO()) as log:
+            compare_combined(config, 2026, None)
+            report = json.loads(log.getvalue().splitlines()[-1])
+            self.assertEqual((report["initial_units"], report["revised_units"]), (6, 7))
+            self.assertEqual((report["changed_components"], report["changed_codes"]), (1, 1))
+            # Same total and same 2–4 sum can mask a change in the underlying components.
+            for mismatch in ((*jan[:4], [0, 4, 2, 0]), (*jan[:3], "3", jan[4])):
+                files["jan"] = (monthly_file([mismatch]), {})
+                with self.assertRaisesRegex(ValueError, "mismatch at matching vintage"):
+                    compare_combined(config, 2026, None)
+            publish.assert_not_called()
+
     def test_same_year_revision_rebuilds_history_and_open_year_reference_inputs(self):
         config = {
-            "annual_directory": "annual", "monthly_directory": "monthly", "annual_start_year": 2025,
+            "annual_directory": "annual", "monthly_directory": "monthly", "combined_directory": "combined", "annual_start_year": 2025,
             "monthly_start_year": 2025, "acs_year": 2024, "counties": {"037": {}},
             "provider": "Census", "data_page": "url", "socds_page": "url",
             "methodology_page": "url", "documentation_page": "url",
@@ -60,6 +143,7 @@ class PermitPipelineTest(unittest.TestCase):
              patch("pipeline.update_permits.acs_housing_stock", return_value=({}, [])), \
              patch("pipeline.update_permits.download_many", side_effect=lambda urls, cache: {url: (b"", {}) for url in urls}) as download, \
              patch("pipeline.update_permits.parse_bps", return_value=[]), \
+             patch("pipeline.update_permits.checked_months", return_value=[]), \
              patch("pipeline.update_permits.build_dataset", return_value={"dates": ["2025-12"], "regions": []}), \
              patch("pipeline.update_permits.sources_unchanged", return_value=True) as unchanged, \
              patch("pipeline.update_permits.publish") as publish:
@@ -83,6 +167,13 @@ class PermitPipelineTest(unittest.TestCase):
         reference = current_reference(encoded_bps_row(modern=True), 2025, config)
         self.assertEqual(reference[0]["id"], "place:0600884")
         self.assertEqual(reference[0]["match_keys"], ["place:00884", "name:037:alhambra"])
+
+    def test_final_annual_reference_rejects_a_wrong_year_or_monthly_product(self):
+        config = {"counties": {"037": {"name": "Los Angeles County", "expected_jurisdictions": 1}}}
+        with self.assertRaisesRegex(ValueError, "annual date"):
+            current_reference(encoded_bps_row(modern=True), 2026, config)
+        with self.assertRaisesRegex(ValueError, "final annual"):
+            current_reference(monthly_file([(1, "037", "00884", "3", [0, 0, 0, 0])]), 2026, config)
 
     def test_historical_name_alias_avoids_reused_bps_identifier(self):
         reference = [{

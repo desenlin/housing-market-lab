@@ -149,6 +149,7 @@ class DataHealthTests(unittest.TestCase):
         report = render_report([], POLICY, date(2027, 1, 15))
         self.assertIn("Maintainer reference review is due", report)
         self.assertIn("Fixed vintages do not advance automatically", report)
+        self.assertIn("--compare-combined 2026", report)
 
     def test_cli_persists_all_failed_attempts_and_outputs_separate_gate(self):
         with tempfile.TemporaryDirectory() as temporary:

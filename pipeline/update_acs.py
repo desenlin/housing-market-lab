@@ -154,6 +154,14 @@ def vintage_available(config: dict[str, Any], year: int) -> bool:
         except urllib.error.HTTPError as error:
             if error.code in {404, 410}:
                 return False
+            # Census protects unreleased summary files with a vintage-specific
+            # challenge. This exception applies only to the public HEAD probe.
+            if error.code == 401:
+                challenge = (error.headers or {}).get("WWW-Authenticate", "")
+                embargo = f'Basic realm="Embargo for ACS {year} 5-year Summary Files"'
+                if challenge.strip().casefold() == embargo.casefold():
+                    print(f"Census confirms an embargo on ACS {year} five-year summary files.")
+                    return False
             if error.code != 429 and error.code < 500:
                 raise RuntimeError(f"ACS availability check failed: HTTP {error.code}") from error
             if attempt == 2:

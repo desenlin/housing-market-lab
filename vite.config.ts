@@ -45,6 +45,12 @@ export default defineConfig(async () => {
 
   return {
     base: process.env.GITHUB_PAGES === "true" ? "/housing-market-lab/" : "/",
+    // Pages ships only dist/client. Its temporary server bundles contain
+    // virtual modules for which the RSC plugins cannot generate accurate maps.
+    environments: process.env.GITHUB_PAGES === "true" ? {
+      rsc: { build: { sourcemap: false } },
+      ssr: { build: { sourcemap: false } },
+    } : undefined,
     server: {
       host: "0.0.0.0",
       allowedHosts: ["terminal.local"],

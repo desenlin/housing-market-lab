@@ -26,7 +26,7 @@ type CurrentBrief = {
 };
 type ArchiveEntry = {
   issue_month: string; title: string; status: "historical_reconstruction" | "published" | "corrected";
-  prepared_at: string; path: string;
+  prepared_at: string; path: string; clarification?: string;
 };
 type ArchivedBrief = Omit<ArchiveEntry, "path"> & {
   observation_cutoff: string; headline: string; summary: string; reconstruction_note: string;
@@ -57,6 +57,7 @@ function QualificationList({ qualifications = [] }: { qualifications?: Qualifica
 export function FactEnginePanel({ basePath, onNavigate }: { basePath: string; onNavigate: (tab: string) => void }) {
   const [current, setCurrent] = useState<CurrentBrief | null>(null);
   const [archive, setArchive] = useState<ArchivedBrief[]>([]);
+  const [archiveError, setArchiveError] = useState(false);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -68,11 +69,16 @@ export function FactEnginePanel({ basePath, onNavigate }: { basePath: string; on
         if (!controller.signal.aborted) setError(caught instanceof Error ? caught.message : "Unknown loading error");
       });
     void getJson<{ briefs: ArchiveEntry[] }>(`${basePath}/data/briefs/index.json`, controller.signal)
-      .then((index) => Promise.all(index.briefs.slice(0, 3).map((entry) =>
-        getJson<ArchivedBrief>(`${basePath}/data/briefs/${entry.path}`, controller.signal)
-      )))
-      .then(setArchive)
-      .catch(() => { if (!controller.signal.aborted) setArchive([]); });
+      .then((index) => Promise.allSettled(index.briefs.map(async (entry) => {
+        const brief = await getJson<ArchivedBrief>(`${basePath}/data/briefs/${entry.path}`, controller.signal);
+        return { ...brief, clarification: entry.clarification };
+      })))
+      .then((results) => {
+        if (controller.signal.aborted) return;
+        setArchive(results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []));
+        setArchiveError(results.some((result) => result.status === "rejected"));
+      })
+      .catch(() => { if (!controller.signal.aborted) setArchiveError(true); });
     return () => controller.abort();
   }, [basePath, reloadKey]);
 
@@ -136,16 +142,22 @@ export function FactEnginePanel({ basePath, onNavigate }: { basePath: string; on
       <code>Fact packet {current.source_packet_sha256}</code>
     </details>
 
-    {archive.length > 0 && <section className="brief-archive" aria-labelledby="brief-archive-title">
+    {(archive.length > 0 || archiveError) && <section className="brief-archive" aria-labelledby="brief-archive-title">
       <div className="brief-archive-heading">
         <div><p className="section-kicker">Archive</p><h2 id="brief-archive-title">Reviewed market briefs</h2></div>
         <p>Approved editions retain the evidence, source vintages, wording, and limitations used at publication. The August reconstruction remains intact; later corrections are labeled instead of silently replacing the record.</p>
       </div>
+      {archiveError && <p role="alert">Some archived briefs could not be loaded. <Button variant="outline" onClick={() => setReloadKey((value) => value + 1)}>Try again</Button></p>}
       <div className="brief-archive-list">
         {archive.map((brief) => <details className="brief-archive-item" key={brief.issue_month}>
           <summary>
             <span className="brief-archive-date">{issueMonth(brief.issue_month)}</span>
-            <span className="brief-archive-title"><strong>{brief.headline}</strong><small>{brief.summary}</small></span>
+            <span className="brief-archive-title">
+              <strong>{brief.headline}</strong>
+              <small>Prepared {generatedDate(brief.prepared_at)} · Observations through {generatedDate(brief.observation_cutoff)}</small>
+              {brief.clarification && <span className="brief-clarification"><b>Clarification</b> {brief.clarification}</span>}
+              <small>{brief.summary}</small>
+            </span>
             <span className={`brief-archive-badge ${brief.status}`}>{brief.status === "historical_reconstruction" ? "Historical reconstruction" : brief.status}</span>
           </summary>
           <div className="brief-archive-body">
